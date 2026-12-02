@@ -29,4 +29,6 @@ data.txt
 test.txt
 puzzle.md
 
+.venv
 __pycache__/
+.pytest_cache
