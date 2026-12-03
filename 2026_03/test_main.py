@@ -1,7 +1,7 @@
 import textwrap
 import pytest
 
-from main import first
+from main import stars
 
 
 @pytest.mark.parametrize("input,output", [
@@ -77,5 +77,68 @@ from main import first
         #####
     """, 30),
 ])
-def test_first_one(input, output):
-    assert first(textwrap.dedent(input).splitlines()) == output
+def test_first(input, output):
+    assert stars(textwrap.dedent(input).splitlines())[0] == output
+
+
+@pytest.mark.parametrize("input,output", [
+    ("""
+        .#...
+        ....#
+        .....
+        #....
+        ...#.
+    """, 1),
+    ("""
+        ..#..
+        .....
+        #...#
+        .....
+        ..#..
+    """, 1),
+    ("""
+        ....#..
+        .......
+        #......
+        .......
+        ......#
+        .......
+        ..#....
+    """, 1),
+    ("""
+        #..#..#
+        .......
+        .......
+        #..#..#
+        .......
+        .......
+        #..#..#
+    """, 6),
+    ("""
+        ..#....
+        ....#..
+        .#....#
+        ...#...
+        #....#.
+        ..#....
+        ....#..
+    """, 6),
+    ("""
+        #.###
+        .##.#
+        ##.##
+        .#.#.
+        .##.#
+    """, 5),
+    ("""
+        #######
+        #######
+        #######
+        #######
+        #######
+        #######
+        #######
+    """, 196),
+])
+def test_second(input, output):
+    assert stars(textwrap.dedent(input).splitlines())[1] == output
