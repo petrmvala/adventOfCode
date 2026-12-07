@@ -7,22 +7,16 @@ def exec_cmd(number, command):
     rv = 0
     if len(c) == 1:
         rv = 10 * n + int(c)
-        # return 10 * n + int(c)
     elif c[0] == "*":
         rv = n * int(c[1:])
-        # return n * int(c[1:])
     elif c[0] == "/":
         rv = n // int(c[1:])
-        # return n // int(c[1:])
     elif c == "oct":
         rv = int(oct(n)[2:])
-        # return int(oct(n)[2:])
     elif c == "bksp":
         rv = n // 10
-        # return n // 10
     elif c[1:-1] == "->":
         rv = int(str(n).replace(c[0], c[-1]))
-        # return int(str(n).replace(c[0], c[-1]))
     else:
         return NotImplemented
     return rv if rv < 10000 else n
