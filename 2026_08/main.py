@@ -29,13 +29,15 @@ def get_indices(seed_length, start_index, length):
 
 
 def get_chunks(input):
-    chunks = []
+    chunks, direction = [], None
     for i, v in enumerate(input):
-        # TODO: handle both increasing and decreasing chunks
-        if i == 0 or input[i] != input[i-1] - 1:
+        if i == 0 or abs(input[i] - input[i-1]) != 1 or direction and input[i] != input[i-1] + direction:
             chunk = []
+            direction = None
             chunks.append(chunk)
         chunk.append(input[i])
+        if len(chunk) == 2:
+            direction = 1 if chunk[1] > chunk[0] else -1
     return chunks
 
 
@@ -48,9 +50,12 @@ def second(seed, start, length):
     while any(ind > seed_length-1 for ind in indices):
         chunks = get_chunks(indices)
         for chunk in chunks:
+            direction = 1
             c = chunk
+            if len(chunk) > 1 and chunk[1] < chunk[0]:
+                direction = -1
             if len(chunk) > 1 or chunk[0] > seed_length-1:
-                c = get_indices(seed_length, min(chunk), len(chunk))[::-1]
+                c = get_indices(seed_length, min(chunk), len(chunk))[::direction]
             tmp.append(c)
         indices = [i for t in tmp for i in t]
         tmp = []
