@@ -10,6 +10,26 @@ def first(seed, start, length):
 
 
 def get_indices(seed_length, start_index, length):
+    """
+    Returns a list of indices referenced by the indices of this box (length starting from start_index given seed_length)
+
+    How it works:
+    Infinite field is created as an extension of seed. Each position is populated with a value from reference.
+    The indices are always the same irrespective of the seed, only offset by the seed_length.
+
+    Index:      0 1 2 3 4 5 6 7 8 9 10
+    Value:      a b c d e a c b e d c
+    Seed:       + + + + + - - - - - -
+    Reference:  0 1 2 3 4 0 2 1 4 3 2
+    Step:                 1 2 2 3 3 3
+
+    To obtain the indices, we only need to resolve references from the last step.
+    Step n is adding n characters, and we have a sum (start_index).
+    Gaussian sum of sequence s = 1 + 2 + 3 + 4 + 5 + ... + n = n * (n+1) / 2
+    We can use this to estimate the step we are looking for: n =~ sqrt(2 * s)
+    and then refine by stepping back until we are below start_index.
+    Then we can just add as many steps as necessary so we can slice what we need.
+    """
     seed_indices = list(range(seed_length))
     if start_index + length < seed_length:
         return seed_indices[start_index:start_index+length]
@@ -29,6 +49,10 @@ def get_indices(seed_length, start_index, length):
 
 
 def get_chunks(input):
+    """
+    Converts list into a list of lists of consecutive numbers. Order of numbers is preserved.
+    [1, 2, 3, 4, 3, 2, 1, 6, 7, 8] -> [[1, 2, 3, 4], [3, 2, 1], [6, 7, 8]]
+    """
     chunks, direction = [], None
     for i, v in enumerate(input):
         if i == 0 or abs(input[i] - input[i-1]) != 1 or direction and input[i] != input[i-1] + direction:
@@ -42,11 +66,18 @@ def get_chunks(input):
 
 
 def second(seed, start, length):
+    """
+    Returns password of length starting at position given seed.
+    Indices returned by get_indices can be in arbitrary order.
+    We chunk them into consecutive sequences (increasing or decreasing)
+    and then invoke get_indices on such chunks iteratively.
+    Password is only resolved at the end once we have indices that point
+    to seed indices.
+    """
     seed_length = len(seed)
     start_index = start-1
     indices = get_indices(seed_length, start_index, length)
     chunks, tmp = [], []
-    it = 0
     while any(ind > seed_length-1 for ind in indices):
         chunks = get_chunks(indices)
         for chunk in chunks:
