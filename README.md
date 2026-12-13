@@ -4,9 +4,8 @@
 
 No fancy. For each day:
 
-- create folder `YYYY_DD/`
+- `make YYYY_DD` (creates the folder with `main.py`, `test_main.py`, `data.txt`, `test.txt`)
 - cd `YYYY_DD/`
-- `touch main{,_test}.go data.txt`
 
 ### Golang
 
